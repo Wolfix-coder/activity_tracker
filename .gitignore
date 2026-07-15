@@ -1,0 +1,6 @@
+*.log
+*.json
+
+history/
+
+.venv
