@@ -223,3 +223,7 @@ __marimo__/
 
 # Custom
 history/
+*.sqlite
+*.db
+logs/
+*.log

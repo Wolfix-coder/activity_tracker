@@ -1,11 +1,11 @@
-import time
+import asyncio
 
 from datetime import datetime
 
 from services.activity import get_activity_window
 from config import PAUSE
 
-def get_time_proc(time_start_proc: datetime, win_pid: int) -> int:
+async def get_time_proc(time_start_proc: datetime, win_pid: int) -> tuple[datetime, datetime, int]:
     """Отримання часу активності процесу
     
     Returns:
@@ -19,6 +19,6 @@ def get_time_proc(time_start_proc: datetime, win_pid: int) -> int:
 
             time_proc = time_finish_proc - time_start_proc
             time_proc = int(time_proc.total_seconds())
-            return time_proc
+            return time_start_proc, time_finish_proc, time_proc
 
-        time.sleep(PAUSE)
+        await asyncio.sleep(PAUSE)

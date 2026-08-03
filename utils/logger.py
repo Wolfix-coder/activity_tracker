@@ -1,7 +1,7 @@
 import logging
 from logging.handlers import RotatingFileHandler
 
-from utils.paths import HISTORY_DIR, LOGGER_FILE
+from utils.paths import LOGGER_DIR, LOGGER_PATH
 
 def get_logger(name: str) -> logging.Logger:
     logger = logging.getLogger(name)
@@ -9,9 +9,9 @@ def get_logger(name: str) -> logging.Logger:
 
     formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
 
-    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+    LOGGER_DIR.mkdir(parents=True, exist_ok=True)
 
-    file_log = RotatingFileHandler(LOGGER_FILE, maxBytes=1048576, backupCount=4, encoding="UTF-8") # Зберігає файли по 1 Мб 4 рази
+    file_log = RotatingFileHandler(LOGGER_PATH, maxBytes=1048576, backupCount=4, encoding="UTF-8") # Зберігає файли по 1 Мб 4 рази
     file_log.setFormatter(formatter)
 
     console_log = logging.StreamHandler()
