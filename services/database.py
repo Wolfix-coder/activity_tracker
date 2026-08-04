@@ -115,9 +115,6 @@ class DBService:
         except aiosqlite.DatabaseError as e:
             logger.error(f"Помилка при роботі з базою даних (get_top_5): {e}")
             raise
-        except Exception as e:
-            logger.error(f"Помилка під час отримання данних 'Топ 5': {e}")
-            raise
         finally:
             if db:
                 await db.close()
@@ -139,4 +136,71 @@ class DBService:
             raise
         finally:
             if db:
-                await db.close()    
+                await db.close()
+
+    async def get_time_by_category(self, date: str):
+        db = None
+        try:
+            db = await self._get_db_connection()
+
+            async with db.execute(
+                """
+                SELECT c.category_type, SUM(s.duration_seconds) as total_seconds
+                FROM sessions s
+                LEFT JOIN categories c ON s.app_name = c.app_name
+                WHERE s.date = ?
+                GROUP BY c.category_type;
+                """, (date,)
+            ) as cursor:
+                rows = await cursor.fetchall()
+                return [dict(row) for row in rows]
+        except aiosqlite.Error as e:
+            logger.error(f"Помилка отримання часу по категоріях з БД: {e}")
+            raise
+        finally:
+            if db:
+                await db.close()
+    
+    async def upsert_category(self, app_name: str, display_name: str, category_type: str) -> None:
+        db = None
+        try:
+            db = await self._get_db_connection()
+
+            await db.execute(
+                """
+                INSERT INTO categories (app_name, display_name, category_type)
+                VALUES (?,?,?)
+                ON CONFLICT(app_name) DO UPDATE SET
+                    display_name = excluded.display_name,
+                    category_type = excluded.category_type;
+                """, (app_name, display_name, category_type,)
+            )
+            await db.commit()
+        except aiosqlite.Error as e:
+            logger.error(f"Помилка під час встановлення категорії для додатку в БД: {e}")
+            raise
+        finally:
+            if db:
+                await db.close()
+            
+    async def get_all_categories(self):
+        db = None
+        try:
+            db = await self._get_db_connection()
+
+            async with db.execute(
+                """
+                SELECT app_name, display_name, category_type
+                FROM categories
+                """
+            ) as cursor:
+                rows = await cursor.fetchall()
+                return [dict(row) for row in rows]
+        except aiosqlite.Error as e:
+            logger.error(f"Помилка отримання списку категорій з БД: {e}")
+            raise
+        finally:
+            if db:
+                await db.close()
+
+
