@@ -5,7 +5,9 @@ from services.activity import get_activity_window, get_name_proc
 from services.tracker import get_time_proc
 from services.database import DBService
 from utils.logger import get_logger
-from config import PAUSE
+from utils.storage import dump_json
+from utils.paths import CHECKPOINT_FILE
+from config import Config
 
 logger = get_logger(__name__)
 
@@ -37,10 +39,13 @@ class Tracker:
                 win_pid = get_activity_window()
                 if not win_pid:
                     self.win_name = None
-                    await asyncio.sleep(PAUSE)
+                    await asyncio.sleep(Config.TRACKER_PAUSE)
                     continue
 
                 self.win_name = get_name_proc(win_pid)
+
+                checkpoint_data = {"app_name": self.win_name, "start_time": self.time_start_proc.isoformat()}
+                dump_json(CHECKPOINT_FILE, checkpoint_data)
 
                 self.time_start_proc, time_finish_proc, duration = await get_time_proc(self.time_start_proc, win_pid)
                 date = self.time_start_proc.strftime("%Y.%m.%d")

@@ -38,6 +38,15 @@ class DBCreate:
                 )
 
                 await db.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS settings(
+                        key TEXT PRIMARY KEY,
+                        value BOOLEN
+                    );
+                    """
+                )
+
+                await db.execute(
                     "CREATE INDEX IF NOT EXISTS idx_sessions_date ON sessions(date);"
                 )
                 await db.execute(
@@ -203,4 +212,49 @@ class DBService:
             if db:
                 await db.close()
 
+    async def set_setting(self, key: str, value: bool):
+        db = None
+        try:
+            db = await self._get_db_connection()
+
+            await db.execute(
+                """
+                INSERT INTO settings (key, value)
+                VALUES (?,?)
+                ON CONFLICT(key) DO UPDATE SET
+                    value = excluded.value
+                """, (key, value,)
+            )
+            await db.commit()
+        except aiosqlite.Error as e:
+            logger.error(f"Помилка запису settings data в БД: {e}")
+            raise
+        finally:
+            if db:
+                await db.close()
+
+    async def get_setting(self, key: str):
+        db = None
+        try:
+            db = await self._get_db_connection()
+            async with db.execute(
+                """
+                    SELECT settings.key, settings.value
+                    FROM settings
+                    WHERE settings.key = ?;
+                """, (key,)
+            ) as cursor:
+                value = await cursor.fetchone()
+            
+                if value:
+                    return dict(value)
+                else:
+                    return None
+            
+        except aiosqlite.Error as e:
+            logger.error(f"Помилка читання settings data з БД: {e}")
+            raise
+        finally:
+            if db:
+                await db.close()
 

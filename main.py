@@ -4,6 +4,7 @@ from asyncio import CancelledError
 from workers.tracker_worker import Tracker
 from services.database import DBCreate
 from utils.logger import get_logger
+from utils.paths import CHECKPOINT_DIR
 
 logger = get_logger("MAIN")
 
@@ -25,6 +26,7 @@ class TrackerRunner:
     async def start(self):
         try:
             await self.init_services()
+            CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
 
             await tracker_service.activity_tracker()
         except CancelledError:
