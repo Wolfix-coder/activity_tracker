@@ -3,7 +3,7 @@ import asyncio
 from datetime import datetime
 
 from services.activity import get_activity_window
-from config import PAUSE
+from config import Config
 
 async def get_time_proc(time_start_proc: datetime, win_pid: int) -> tuple[datetime, datetime, int]:
     """Отримання часу активності процесу
@@ -21,4 +21,4 @@ async def get_time_proc(time_start_proc: datetime, win_pid: int) -> tuple[dateti
             time_proc = int(time_proc.total_seconds())
             return time_start_proc, time_finish_proc, time_proc
 
-        await asyncio.sleep(PAUSE)
+        await asyncio.sleep(Config.TRACKER_PAUSE)

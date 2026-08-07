@@ -41,7 +41,7 @@ class DBCreate:
                     """
                     CREATE TABLE IF NOT EXISTS settings(
                         key TEXT PRIMARY KEY,
-                        value BOOLEN
+                        value TEXT
                     );
                     """
                 )
